@@ -1,39 +1,34 @@
 package hexlet.code.schemas;
 
-public class StringSchema extends Schema {
+public class StringSchema extends BaseSchema<String> {
+    private Integer min_length;
+    private String substring;
 
-    @Override
     public StringSchema required() {
-        return put(Parameters.REQUIRED, true);
+	    required = true;
+        return this;
     }
 
     public StringSchema minLength(int length) {
-        required();
-        return put(Parameters.MIN_LENGTH, length);
+	    min_length = length;
+	    return this;
     }
 
     protected boolean checkMinLength(String string) {
-        Integer min_length = get(Parameters.MIN_LENGTH);
-
         return (min_length == null)||(string.length() >= min_length);
     }
 
-    public StringSchema contains(String substring) {
-        required();
-        return (StringSchema) put(Parameters.CONTAINS, substring);
+    public StringSchema contains(String string) {
+	    substring = string;
+	    return this;
     }
 
     protected boolean checkContains(String string) {
-        String substring = get(Parameters.CONTAINS);
-
         return (substring == null)||(string.contains(substring));
     }
 
     @Override
-    public boolean isValid(Object object) {
-        String val = (String) object;
-        return checkRequired(object)
-                && checkMinLength(val)
-                && checkContains(val);
+    protected boolean check(String s) {
+        return checkMinLength(s) && checkContains(s);
     }
 }
