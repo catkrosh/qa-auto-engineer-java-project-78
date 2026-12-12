@@ -9,6 +9,10 @@ public class StringSchema extends BaseSchema<String> {
         return this;
     }
 
+    private boolean checkRequired(String string) {
+        return (required == null) || !string.isEmpty();
+    }
+
     public StringSchema minLength(int length) {
 	    min_length = length;
 	    return this;
@@ -29,6 +33,6 @@ public class StringSchema extends BaseSchema<String> {
 
     @Override
     protected boolean check(String s) {
-        return checkMinLength(s) && checkContains(s);
+        return checkRequired(s) && checkMinLength(s) && checkContains(s);
     }
 }

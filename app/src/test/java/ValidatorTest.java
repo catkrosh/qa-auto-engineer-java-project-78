@@ -31,7 +31,7 @@ public class ValidatorTest {
             schema.required();
 
             assertFalse(schema.isValid(null));
-            assertTrue(schema.isValid(""));
+            assertFalse(schema.isValid(""));
             assertTrue(schema.isValid("apple"));
             assertTrue(schema.isValid("apple orange"));
         }
