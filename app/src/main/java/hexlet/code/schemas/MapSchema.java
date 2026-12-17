@@ -2,35 +2,28 @@ package hexlet.code.schemas;
 
 import java.util.Map;
 
-public class MapSchema extends BaseSchema<Map<String, String>> {
-    Integer sizeof;
-    Map<String, BaseSchema<String>> schemas;
-
-    public MapSchema required() {
-        required = true;
-        return this;
-    }
+public class MapSchema extends BaseSchema<MapSchema, Map<String, String>> {
 
     public MapSchema sizeof(int size) {
-        sizeof = size;
+        rules.put("sizeof", size);
         return this;
     }
 
-    private boolean checkSizeof(Map<String,String> map) {
-        return (sizeof == null)||map.size() == sizeof;
+    private boolean isSizeof(Map<String, String> map, Integer sizeof) {
+        return (map == null) || map.size() == sizeof;
     }
 
-    public MapSchema shape(Map<String, BaseSchema<String>> shape) {
-        schemas = shape;
+    public MapSchema shape(Map<String, BaseSchema<?, String>> shape) {
+        rules.put("shape", shape);
         return this;
     }
 
-    private boolean checkShape(Map<String,String> map) {
-        if (schemas == null) {
+    private boolean isShape(Map<String, String> map, Map<String, BaseSchema<?, String>> shape) {
+        if (shape == null) {
             return true;
         }
 
-        for (Map.Entry<String, BaseSchema<String>> e : schemas.entrySet()) {
+        for (Map.Entry<String, BaseSchema<?, String>> e : shape.entrySet()) {
             var val = map.get(e.getKey());
             var schema = e.getValue();
 
@@ -43,7 +36,14 @@ public class MapSchema extends BaseSchema<Map<String, String>> {
     }
 
     @Override
-    protected boolean check(Map<String,String> map) {
-        return checkSizeof(map) && checkShape(map);
+    @SuppressWarnings("unchecked")
+    protected boolean check(String name, Object rule, Object object) {
+        if (name.equals("shape")) {
+            return isShape((Map<String, String>) object, (Map<String, BaseSchema<?, String>>) rule);
+        } else if (name.equals("sizeof")) {
+            return isSizeof((Map<String, String>) object, (Integer) rule);
+        } else {
+            return super.check(name, rule, object);
+        }
     }
 }
