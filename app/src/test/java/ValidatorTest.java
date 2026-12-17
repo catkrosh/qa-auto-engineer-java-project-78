@@ -2,11 +2,15 @@
 import hexlet.code.Validator;
 import hexlet.code.schemas.BaseSchema;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,8 +26,7 @@ public class ValidatorTest {
 
             assertTrue(schema.isValid(null));
             assertTrue(schema.isValid(""));
-            assertTrue(schema.isValid("apple"));
-            assertTrue(schema.isValid("apple orange"));
+            assertTrue(schema.isValid("a"));
         }
 
         {
@@ -32,37 +35,48 @@ public class ValidatorTest {
 
             assertFalse(schema.isValid(null));
             assertFalse(schema.isValid(""));
-            assertTrue(schema.isValid("apple"));
-            assertTrue(schema.isValid("apple orange"));
+            assertTrue(schema.isValid("a"));
         }
 
         {
             var schema = validator.string();
-            schema.required().minLength(1);
+            schema.required().minLength(2);
 
-            assertFalse(schema.isValid(null));
-            assertFalse(schema.isValid(""));
-            assertTrue(schema.isValid("apple"));
-            assertTrue(schema.isValid("apple orange"));
+            assertFalse(schema.isValid("a"));
+            assertTrue(schema.isValid("ab"));
+
+            schema.minLength(3);
+            assertFalse(schema.isValid("ab"));
+            assertTrue(schema.isValid("abc"));
         }
 
         {
             var schema = validator.string();
-            schema.required().minLength(1).contains("orange");
+            schema.required().contains("orange");
 
-            assertFalse(schema.isValid(null));
-            assertFalse(schema.isValid(""));
             assertFalse(schema.isValid("apple"));
             assertTrue(schema.isValid("apple orange"));
+
+            schema.required().contains("apple");
+
+            assertFalse(schema.isValid("orange"));
+            assertTrue(schema.isValid("apple orange"));
         }
 
+        {
+            var schema = validator.string();
+            schema.minLength(100).contains("orange");
+
+            assertTrue(schema.isValid(null));
+            assertTrue(schema.isValid(""));
+        }
     }
 
     @Test
     public void TestNumberSchema() {
         var validator = new Validator();
 
-	var schema = validator.number();
+	    var schema = validator.number();
 
         assertTrue(schema.isValid(5));
 
@@ -115,32 +129,46 @@ public class ValidatorTest {
         assertTrue(schema.isValid(data));
     }
 
-    @Test
-    public void MapSchemaShape() {
+    @ParameterizedTest
+    @MethodSource("mapSchemaSource")
+    public void MapSchemaShape(Map<String, String> human, boolean valid) {
         var v = new Validator();
 
         var schema = v.map();
 
-        Map<String, BaseSchema<String>> schemas = new HashMap<>();
+        Map<String, BaseSchema<?, String>> schemas = new HashMap<>();
 
         schemas.put("firstName", v.string().required());
         schemas.put("lastName", v.string().required().minLength(2));
 
         schema.shape(schemas);
 
+        assertEquals(schema.isValid(human), valid);
+    }
+
+    static Stream<Arguments> mapSchemaSource() {
+        var v = new Validator();
+
         Map<String, String> human1 = new HashMap<>();
         human1.put("firstName", "John");
         human1.put("lastName", "Smith");
-        assertTrue(schema.isValid(human1));
 
         Map<String, String> human2 = new HashMap<>();
         human2.put("firstName", "John");
         human2.put("lastName", null);
-        assertFalse(schema.isValid(human2));
 
         Map<String, String> human3 = new HashMap<>();
         human3.put("firstName", "Anna");
         human3.put("lastName", "B");
-        assertFalse(schema.isValid(human3));
+
+        Map<String, String> human4 = new HashMap<>();
+        human3.put("firstName", "Anna");
+
+        return Stream.of(
+                Arguments.of(human1, true),
+                Arguments.of(human2, false),
+                Arguments.of(human3, false),
+                Arguments.of(human4, false)
+        );
     }
 }
