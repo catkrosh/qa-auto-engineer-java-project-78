@@ -157,12 +157,24 @@ public class ValidatorTest {
         human3.put("lastName", "B");
 
         Map<String, String> human4 = new HashMap<>();
-        human3.put("firstName", "Anna");
+        human4.put("firstName", "Anna");
 
         return Stream.of(
                 Arguments.of(human1, true),
                 Arguments.of(human2, false),
                 Arguments.of(human3, false),
                 Arguments.of(human4, false));
+    }
+
+    @Test
+    void shapeTest() {
+        var v = new Validator();
+        var schema = v.map();
+
+        Map<String, BaseSchema<String>> schemas = new HashMap<>();
+        schemas.put("name", v.string());
+        schema.shape(schemas);
+
+        assertTrue(schema.isValid(null)); // NullPointerException
     }
 }

@@ -1,32 +1,19 @@
 package hexlet.code.schemas;
 
+import java.util.Objects;
+
 public class StringSchema extends Schema<StringSchema, String> {
 
     public StringSchema minLength(int min_length) {
-        rules.put("minlength", min_length);
-        return this;
-    }
-
-    protected boolean isMinlength(String string, Integer min_length) {
-        return (string == null) || string.isEmpty() || (string.length() >= min_length);
+        return addRule("minlength", value -> value.length() >= min_length);
     }
 
     public StringSchema contains(String string) {
-        rules.put("contains", string);
-        return this;
-    }
-
-    protected boolean isContains(String string, String contains) {
-        return (string == null) || string.isEmpty() || (string.contains(contains));
+        return addRule("contains", value -> value.contains(string));
     }
 
     @Override
-    protected boolean check(String name, Object rule, Object object) {
-        return switch (name) {
-            case "required" -> (object != null) && !((String) object).isEmpty();
-            case "minlength" -> isMinlength((String) object, (Integer) rule);
-            case "contains" -> isContains((String) object, (String) rule);
-            default -> super.check(name, rule, object);
-        };
+    protected boolean isEmpty(String value) {
+        return Objects.isNull(value) || value.isEmpty();
     }
 }
